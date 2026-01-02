@@ -1,0 +1,120 @@
+const int upPin = 2;  // UP & DOWN
+const int downPin = 6;
+
+const int motor1Pin = 11;
+const int motor2Pin = 12;
+const int enablePin = 10;
+
+int boomSpeedPin = 3;  //Boom Control UP & DOWN
+int motor1 = 4;
+int motor2 = 5;
+int boomSpeed;
+int joyboomPin = A0;
+int joyboomVal;
+
+int horizspeedPin = 9;
+int motor3 = 7;
+int motor4 = 8;
+int horizSpeed;
+int joyhorizPin = A1;
+int joyhorizVal;
+
+int motorSpeed = 100;  // UP & DOWN SPEED
+
+int upboomSpeed = 130;  //Boom UP & DOWN SPEED
+int downboomSpeed = 60;
+
+int horizMax = 200;  //LEFT & RIGHT SPEED
+
+void setup() {
+
+  pinMode(upPin, INPUT_PULLUP);
+  pinMode(downPin, INPUT_PULLUP);
+
+  pinMode(motor1Pin, OUTPUT);
+  pinMode(motor2Pin, OUTPUT);
+  pinMode(enablePin, OUTPUT);
+
+  pinMode(boomSpeedPin, OUTPUT);  //Boom Control UP & DOWN
+  pinMode(motor1, OUTPUT);
+  pinMode(motor2, OUTPUT);
+  pinMode(joyboomPin, INPUT);
+
+  pinMode(horizspeedPin, OUTPUT);
+  pinMode(motor3, OUTPUT);
+  pinMode(motor4, OUTPUT);
+  pinMode(joyhorizPin, INPUT);
+
+  digitalWrite(boomSpeedPin, HIGH);
+  digitalWrite(horizspeedPin, HIGH);
+  digitalWrite(enablePin, HIGH);
+
+  Serial.begin(9600);
+}
+
+void loop() {
+
+  joyboomVal = analogRead(joyboomPin);  //Boom Control UP & DOWN
+
+  if (joyboomVal < 492) {
+    digitalWrite(motor1, LOW);
+    digitalWrite(motor2, HIGH);
+    boomSpeed = map(joyboomVal, 800, 200, 0, downboomSpeed);
+    analogWrite(boomSpeedPin, boomSpeed);
+  }
+  if (joyboomVal >= 532) {
+    digitalWrite(motor1, HIGH);
+    digitalWrite(motor2, LOW);
+    boomSpeed = map(joyboomVal, 200, 800, 0, upboomSpeed);
+    analogWrite(boomSpeedPin, boomSpeed);
+
+  } else if ((joyboomVal > 492) && (joyboomVal < 532)) {
+    digitalWrite(motor1, LOW);
+    digitalWrite(motor2, LOW);
+  }
+
+  joyhorizVal = analogRead(joyhorizPin);
+
+  if (joyhorizVal < 492) {
+    digitalWrite(motor3, LOW);
+    digitalWrite(motor4, HIGH);
+    horizSpeed = map(joyhorizVal, 532, 200, 0, horizMax);
+    analogWrite(horizspeedPin, horizSpeed);
+  }
+  if (joyhorizVal >= 532) {
+    digitalWrite(motor3, HIGH);
+    digitalWrite(motor4, LOW);
+    horizSpeed = map(joyhorizVal, 532, 800, 0, horizMax);
+    analogWrite(horizspeedPin, horizSpeed);
+    
+  } else if ((joyhorizVal > 492) && (joyhorizVal < 532)) {
+    digitalWrite(motor3, LOW);
+    digitalWrite(motor4, LOW);
+  }
+
+  if (digitalRead(upPin) == LOW) {
+    digitalWrite(motor1Pin, LOW);
+    digitalWrite(motor2Pin, HIGH);
+    analogWrite(enablePin, motorSpeed);
+  }
+
+  else if (digitalRead(downPin) == LOW) {
+    digitalWrite(motor1Pin, HIGH);
+    digitalWrite(motor2Pin, LOW);
+
+    analogWrite(enablePin, motorSpeed);
+  }
+
+  else {
+    digitalWrite(motor1Pin, LOW);  // set leg 1 of the H-bridge high
+    digitalWrite(motor2Pin, LOW);  // set leg 2 of the H-bridge low
+  }
+
+  // Serial.print(joyboomVal);
+  // Serial.print("\t");
+
+  // Serial.println(joyhorizVal);
+  // Serial.println("\t");
+
+  // delay(1000);
+}
